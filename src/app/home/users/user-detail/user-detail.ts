@@ -13,12 +13,7 @@ export class UserDetail {
   @Output() onDelete: EventEmitter<number> = new EventEmitter();
   @Output() onEdit: EventEmitter<IUser> = new EventEmitter();
 
-  ngOnChanges() {
-    console.log('UserDetail - ngOnChanges', this.user); 
-  }
-
-  delete(event: Event) 
-  {
+ delete(event: Event) {
     event.stopPropagation();
     this.onDelete.emit(this.index);
   }

@@ -1,64 +1,62 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { IGender, IUser } from '../interfaces/user';
-import { FormsModule, NgForm } from '@angular/forms';
-import { EmailValidation } from './directives/email';
-import { LengthValidator } from './directives/length';
-import { RangeValidator } from './directives/range';
-import { LimitByGender } from './directives/limitByGender';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { IUser } from '../interfaces/user';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { errorsValidations } from '../messages/errors-validations';
+import { validateLimitByGender } from '../validators/limit-by-gender';
+import { validateDomainEmail } from '../validators/email';
+import { ErrorValidations } from '../messages/error';
 
 @Component({
   selector: 'app-user-form',
-  imports: [FormsModule, EmailValidation, LengthValidator, RangeValidator, LimitByGender],
+  imports: [ReactiveFormsModule, ErrorValidations],
   templateUrl: './user-form.html',
   styleUrl: './user-form.scss',
 })
 export class UserForm {
-  @Output() onCreate: EventEmitter<IUser & Partial<{ id?: number }>> = new EventEmitter();
-  @Input() editUser: IUser & { id: number } | null = null;
+  @Output() onCreate: EventEmitter<IUser> = new EventEmitter();
+  @Input() editUser: IUser | null = null;
 
-  @ViewChild("userForm") userForm!: NgForm;
-
-  formData = {
-    name: "",
-    lastname: "",
-    email: "",
+  formData: IUser = {
+    name: '',
+    lastname: '',
+    email: '',
     age: 0,
-    gender: "male",
-    id: -1
+    gender: 'male',
+    id: -1,
   };
-
   isEditMode = false;
-  id: number | undefined ; 
-
+  id: number | undefined;
   title = 'Create';
 
-  constructor(){}
+  fg!: FormGroup
 
-  ngOnChanges() {
-    if(this.editUser) {
-      this.userForm.form.patchValue(this.editUser);
-      this.id = this.editUser.id;
-      this.isEditMode = true;      
-      this.title = 'Edit';
-    }
+  domains = ["company.com", "pe.company.com", "org.company.com"]
+
+  constructor() {
+      this.createForm();
   }
 
-  onSubmit() {
-    if (this.userForm.valid) {
-      this.onCreate.emit({ ...this.userForm.value, id: this.id
-    });
-    this.reset();
-    } else {
-      this.userForm.control.markAllAsTouched();
-    } 
+  private createForm() {
+    this.fg = new FormGroup({
+        id: new FormControl(null),
+        name: new FormControl(null, [Validators.required, Validators.minLength(3)]),
+        lastname: new FormControl(null, [Validators.required, Validators.minLength(3)]),
+        email: new FormControl(null, [Validators.required, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/), validateDomainEmail(this.domains)]),
+        age: new FormControl(null, [Validators.required, Validators.min(18), Validators.max(120)]),
+        gender: new FormControl(null, Validators.required),
+    }, { validators: validateLimitByGender })
   }
 
-  reset() {
-    this.userForm.resetForm();
-    this.title = 'Create';
-    this.isEditMode = false;
-    this.id = undefined;
+  public onSubmit() {
+    console.log(this.fg)
+  }
 
+  public reset() {
+
+  }
+
+  public showErrors(fg: FormGroup, controlName: string, title:string): string[] {
+    return errorsValidations(fg, controlName, title);
   }
 
 }

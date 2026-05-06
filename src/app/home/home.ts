@@ -45,17 +45,20 @@ export class Home{
     };
   }
 
-  create(user: IUser & Partial<{ id?: number }>) {
+  create(user: IUser & Partial<{ id: number }>) {
     if (user.id !== undefined && user.id !== null) {
-      const index = this.usersActive[user.id] ? user.id : -1; 
+      const index = this.usersActive[user.id] ? user.id : -1;
+
       if (index === -1) {
-        alert("no existe el usuario a editar");
+        alert('No existe el usuario a editar');
         return;
       }
 
-      this.usersActive[index] = user as Omit<IUser & Partial<{ id?: number }>, "id">;
+      this.usersActive[index] = user as Omit<IUser & Partial<{ id: number }>, 'id'>;
+
       return;
     }
+
     this.usersActive = [...this.usersActive, user as IUser];
   }
 }
